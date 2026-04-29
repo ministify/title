@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ministify Widget</title>
+</head>
+<body style="margin: 0; padding: 0;">
+
+    <ministify-header text="Ministify"></ministify-header>
+
+    <script>
+        class MinistifyHeader extends HTMLElement {
+            constructor() {
+                super();
+                this.attachShadow({ mode: 'open' });
+            }
+
+            connectedCallback() {
+                const titleText = this.getAttribute('text') || 'Ministify';
+
+                // Create individual spans for the flip animation
+                const letters = titleText.split('').map((char, index) => {
+                    return `<span style="animation-delay: ${0.1 * (index + 1)}s">${char}</span>`;
+                }).join('');
+
+                const styles = `
+                    <style>
+                        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@700&family=Inter:wght@400;600&display=swap');
+
+                        :host {
+                            /* --- WIDGET CONFIGURATION --- */
+                            --primary-grad-start: #00796b;
+                            --primary-grad-end: #4db6ac;
+                            
+                            /* Layout: Fixed Overlay */
+                            display: block;
+                            width: 100%;
+                            position: fixed;
+                            top: 0;
+                            left: 0;
+                            z-index: 99999;
+                            
+                            /* INTERACTION LOGIC: 
+                               'none' allows clicks to pass through the empty header space 
+                               to your website content below. 
+                            */
+                            pointer-events: none; 
+                        }
+
+                        * { box-sizing: border-box; }
+
+                        /* HEADER CONTAINER */
+                        .sticky-header {
+                            width: 100%;
+                            height: 100px;
+                            display: flex;
+                            align-items: flex-start;
+                            justify-content: center;
+                            padding-top: 15px;
+                            transition: transform 0.4s cubic-bezier(0.4, 0.0, 0.2, 1);
+                        }
+
+                        .sticky-header.hide-nav {
+                            transform: translateY(-100%);
+                        }
+
+                        /* TITLE WRAPPER */
+                        .title-wrapper {
+                            perspective: 500px;
+                            /* Re-enable clicks specifically for the title */
+                            pointer-events: auto; 
+                        }
+
+                        /* ANIMATED TITLE TEXT */
+                        .animated-title {
+                            position: relative;
+                            display: flex;
+                            margin: 0;
+                            font-family: 'Poppins', sans-serif;
+                            font-size: clamp(2rem, 5vw, 3.5rem);
+                            font-weight: 700;
+                            cursor: pointer;
+                            user-select: none;
+                            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+                            color: transparent; 
+                        }
+
+                        .animated-title span {
+                            display: inline-block;
+                            transition: transform 0.4s cubic-bezier(0.2, 1, 0.3, 1);
+                            opacity: 0;
+                            transform-origin: bottom;
+                            transform: translateY(80%) rotateX(-90deg);
+                            animation: flip-up 1s forwards cubic-bezier(0.2, 1, 0.3, 1);
+                            
+                            background: linear-gradient(45deg, var(--primary-grad-start), #00a0a0, var(--primary-grad-end));
+                            -webkit-background-clip: text;
+                            background-clip: text;
+                            color: transparent;
+                            z-index: 2;
+                        }
+
+                        @keyframes flip-up {
+                            to { opacity: 1; transform: translateY(0) rotateX(0); }
+                        }
+
+                        .animated-title:hover span { 
+                            transform: translateY(-10px) rotateX(15deg); 
+                        }
+
+                        /* --- GLITCH EFFECT --- */
+                        .animated-title::before,
+                        .animated-title::after {
+                            content: attr(data-text);
+                            position: absolute;
+                            top: 0;
+                            left: 0;
+                            width: 100%;
+                            height: 100%;
+                            opacity: 0;
+                            z-index: 1;
+                        }
+
+                        .animated-title::before {
+                            color: #0ff;
+                            text-shadow: -1px 0 #ff00c1;
+                            animation: glitch-anim-1 3s infinite linear alternate-reverse;
+                        }
+
+                        .animated-title::after {
+                            color: #f0f;
+                            text-shadow: -1px 0 #00fff9;
+                            animation: glitch-anim-2 3s infinite linear alternate-reverse;
+                        }
+
+                        @keyframes glitch-anim-1 {
+                            0%, 90% { opacity: 0; clip-path: inset(100% 0 0 0); transform: translate(0); }
+                            91% { opacity: 1; clip-path: inset(20% 0 80% 0); transform: translate(-2px, 1px); }
+                            92% { clip-path: inset(60% 0 10% 0); transform: translate(2px, -1px); }
+                            94% { clip-path: inset(40% 0 50% 0); transform: translate(-2px, 2px); }
+                            96% { clip-path: inset(80% 0 5% 0); transform: translate(1px, -2px); }
+                            98% { clip-path: inset(10% 0 70% 0); transform: translate(-1px, 1px); }
+                            100% { opacity: 1; clip-path: inset(30% 0 50% 0); transform: translate(2px, 0); }
+                        }
+
+                        @keyframes glitch-anim-2 {
+                            0%, 90% { opacity: 0; clip-path: inset(100% 0 0 0); transform: translate(0); }
+                            91% { opacity: 1; clip-path: inset(10% 0 60% 0); transform: translate(2px, -1px); }
+                            93% { clip-path: inset(80% 0 5% 0); transform: translate(-2px, 2px); }
+                            95% { clip-path: inset(30% 0 20% 0); transform: translate(1px, -2px); }
+                            97% { clip-path: inset(15% 0 80% 0); transform: translate(-1px, 1px); }
+                            99% { clip-path: inset(55% 0 10% 0); transform: translate(2px, 0); }
+                            100% { opacity: 1; clip-path: inset(40% 0 30% 0); transform: translate(-2px, -1px); }
+                        }
+                    </style>
+                `;
+
+                this.shadowRoot.innerHTML = `
+                    ${styles}
+                    <header class="sticky-header" id="widgetHeader">
+                        <div class="title-wrapper">
+                            <h1 class="animated-title" data-text="${titleText}">
+                                ${letters}
+                            </h1>
+                        </div>
+                    </header>
+                `;
+
+                this.initScrollLogic();
+            }
+
+            initScrollLogic() {
+                const header = this.shadowRoot.getElementById('widgetHeader');
+                let lastScrollY = window.scrollY;
+
+                window.addEventListener('scroll', () => {
+                    const currentScrollY = window.scrollY;
+                    if (currentScrollY > lastScrollY && currentScrollY > 50) {
+                        header.classList.add('hide-nav');
+                    } else {
+                        header.classList.remove('hide-nav');
+                    }
+                    lastScrollY = currentScrollY <= 0 ? 0 : currentScrollY;
+                });
+            }
+        }
+
+        customElements.define('ministify-header', MinistifyHeader);
+    </script>
+</body>
+</html>
